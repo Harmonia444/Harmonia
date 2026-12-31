@@ -22,6 +22,27 @@ enum JBPhase {
     case ready, running, done
 }
 
+enum WeatherEffect: String, CaseIterable, Identifiable {
+    case none, rain, snow, storm
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .none: return "None"
+        case .rain: return "Rain"
+        case .snow: return "Snow"
+        case .storm: return "Storm"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .none: return "circle.slash"
+        case .rain: return "cloud.rain"
+        case .snow: return "cloud.snow"
+        case .storm: return "cloud.bolt.rain"
+        }
+    }
+}
+
 @MainActor
 final class AppState: ObservableObject {
     @Published var phase: JBPhase = .ready
@@ -38,6 +59,11 @@ final class AppState: ObservableObject {
     @Published var enableSSH = true
     @Published var escapeSandbox = true
 
+    // Weather overlay — active only while jailbroken (phase == .done)
+    @Published var effect: WeatherEffect = .none
+
+    private let defaults = UserDefaults.standard
+
     private var task: Task<Void, Never>?
 
     let deviceModel: String = {
@@ -47,6 +73,18 @@ final class AppState: ObservableObject {
             $0.withMemoryRebound(to: CChar.self, capacity: 1) { String(cString: $0) }
         }
     }()
+
+    func setEffect(_ e: WeatherEffect) {
+        effect = e
+        defaults.set(e.rawValue, forKey: "wave.effect")
+    }
+
+    init() {
+        if let raw = UserDefaults.standard.string(forKey: "wave.effect"),
+           let saved = WeatherEffect(rawValue: raw) {
+            effect = saved
+        }
+    }
 
     func start() {
         guard phase != .running, phase != .done else { return }

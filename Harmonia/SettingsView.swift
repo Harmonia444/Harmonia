@@ -26,6 +26,38 @@ struct SettingsView: View {
                 .listRowBackground(Color.jbCard)
 
                 Section {
+                    ForEach(WeatherEffect.allCases) { effect in
+                        Button {
+                            state.setEffect(effect)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: effect.symbol)
+                                    .frame(width: 24)
+                                    .foregroundStyle(Color.jbPurple)
+                                Text(effect.title)
+                                    .foregroundStyle(.white)
+                                Spacer()
+                                if state.effect == effect {
+                                    Image(systemName: "checkmark")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(Color.jbPurple)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } header: {
+                    sectionHeader("Screen Effect (after Jailbreak)")
+                } footer: {
+                    Text(state.phase == .done
+                         ? "Active on the home screen now."
+                         : "Enable after the Jailbreak button reaches Jailbroken.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .listRowBackground(Color.jbCard)
+
+                Section {
                     infoRow("Device", state.deviceModel)
                     infoRow("iOS", UIDevice.current.systemVersion)
                     infoRow("Version", "1.0")
