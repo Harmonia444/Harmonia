@@ -96,50 +96,62 @@ struct HomeView: View {
     // MARK: Button
 
     private var buttonArea: some View {
-        ZStack {
-            Circle()
-                .fill(Color.jbPurple.opacity(state.phase == .done ? 0.20 : 0.14))
-                .frame(width: 265, height: 265)
-                .blur(radius: 34)
+        Button {
+            switch state.phase {
+            case .ready: state.start()
+            case .done: state.reset()
+            case .running: break
+            }
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(Color.jbPurple.opacity(state.phase == .done ? 0.20 : 0.14))
+                    .frame(width: 265, height: 265)
+                    .blur(radius: 34)
 
-            Circle()
-                .stroke(Color.white.opacity(0.07), lineWidth: 10)
-                .frame(width: 220, height: 220)
+                Circle()
+                    .stroke(Color.white.opacity(0.07), lineWidth: 10)
+                    .frame(width: 220, height: 220)
 
-            Circle()
-                .trim(from: 0, to: state.phase == .done ? 1.0 : state.progress)
-                .stroke(
-                    AngularGradient(
-                        gradient: Gradient(colors: [Color.jbPurple, Color.jbPink, Color.jbPurple]),
-                        center: .center,
-                        startAngle: .degrees(0),
-                        endAngle: .degrees(360)
-                    ),
-                    style: StrokeStyle(lineWidth: 10, lineCap: .round)
-                )
-                .rotationEffect(.degrees(-90))
-                .frame(width: 220, height: 220)
-                .shadow(color: Color.jbPurple.opacity(0.8), radius: 12)
-                .animation(.easeInOut(duration: 0.6), value: state.progress)
+                Circle()
+                    .trim(from: 0, to: state.phase == .done ? 1.0 : state.progress)
+                    .stroke(
+                        AngularGradient(
+                            gradient: Gradient(colors: [Color.jbPurple, Color.jbPink, Color.jbPurple]),
+                            center: .center,
+                            startAngle: .degrees(0),
+                            endAngle: .degrees(360)
+                        ),
+                        style: StrokeStyle(lineWidth: 10, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(-90))
+                    .frame(width: 220, height: 220)
+                    .shadow(color: Color.jbPurple.opacity(0.8), radius: 12)
+                    .animation(.easeInOut(duration: 0.6), value: state.progress)
 
-            Circle()
-                .fill(Color(hex: 0x14121C))
-                .frame(width: 190, height: 190)
-                .overlay(
-                    Circle()
-                        .stroke(
-                            LinearGradient(
-                                colors: [Color.white.opacity(0.10), Color.white.opacity(0.02)],
-                                startPoint: .top, endPoint: .bottom
-                            ),
-                            lineWidth: 1
-                        )
-                )
+                Circle()
+                    .fill(Color(hex: 0x14121C))
+                    .frame(width: 190, height: 190)
+                    .overlay(
+                        Circle()
+                            .stroke(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.10), Color.white.opacity(0.02)],
+                                    startPoint: .top, endPoint: .bottom
+                                ),
+                                lineWidth: 1
+                            )
+                    )
 
-            buttonContent
+                buttonContent
+            }
+            .frame(width: 265, height: 265)
+            .contentShape(Circle())
+            .padding(.top, 26)
+            .padding(.bottom, 6)
         }
-        .padding(.top, 26)
-        .padding(.bottom, 6)
+        .buttonStyle(.plain)
+        .disabled(state.phase == .running)
     }
 
     @ViewBuilder
