@@ -5,6 +5,8 @@ struct HomeView: View {
     @EnvironmentObject var state: AppState
     @State private var showSettings = false
     @State private var showDump = false
+    @State private var showOffsets = false
+    @State private var showOtherBS = false
 
     var body: some View {
         ZStack {
@@ -15,6 +17,7 @@ struct HomeView: View {
                     header
                     buttonArea
                     statusArea
+                    featureGrid
                     deviceCard
                     if state.showLog { logCard }
                     footer
@@ -31,6 +34,12 @@ struct HomeView: View {
         .sheet(isPresented: $showDump) {
             DumpView()
                 .environmentObject(state)
+        }
+        .sheet(isPresented: $showOffsets) {
+            OffsetsView()
+        }
+        .sheet(isPresented: $showOtherBS) {
+            OtherBSView()
         }
     }
 
@@ -53,7 +62,7 @@ struct HomeView: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("Harmonia")
+            Text("Wave by Cord")
                 .font(.system(size: 34, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
             Spacer()
@@ -190,6 +199,40 @@ struct HomeView: View {
         }
         .padding(.top, 10)
         .padding(.bottom, 22)
+    }
+
+    // MARK: Feature grid
+
+    private var featureGrid: some View {
+        HStack(spacing: 10) {
+            featureButton(icon: "memorychip", title: "Dump Kernel") { showDump = true }
+            featureButton(icon: "number", title: "Offsets") { showOffsets = true }
+            featureButton(icon: "wrench.and.screwdriver", title: "Other BS") { showOtherBS = true }
+        }
+        .padding(.bottom, 16)
+    }
+
+    private func featureButton(icon: String, title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(Color.jbPurple)
+                Text(title)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(Color.jbCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Color.jbLine, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: Device card
